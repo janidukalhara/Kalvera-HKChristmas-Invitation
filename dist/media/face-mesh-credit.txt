@@ -1,0 +1,10 @@
+The facial geometry of the Sacred Heart figure is adapted from the
+MediaPipe canonical face model by Google LLC and the MediaPipe authors.
+The canonical topology is distributed under the Apache License, Version 2.0.
+See face-mesh-license.txt in this directory.
+
+Original model:
+https://github.com/google-ai-edge/mediapipe/blob/master/mediapipe/modules/face_geometry/data/canonical_face_model.obj
+
+Modifications for this invitation include landmark fitting, surface refinement,
+color mapping and integration with the devotional figure.

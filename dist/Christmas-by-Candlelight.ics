@@ -1,0 +1,15 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Kalvera Digital//Christmas//EN
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:christmas-2026-12-26@kalvera.digital
+DTSTAMP:20261210T134012Z
+DTSTART:20261226T123000Z
+DTEND:20261226T160000Z
+SUMMARY:Christmas with Dr. Anusha & Family
+LOCATION:HK Homoeopathy Health Care Centre\, Katubedda\, Moratuwa\, Sri Lan
+ ka
+DESCRIPTION:Hosted by Dr. Anusha Hemakumara & family
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,52 @@
+KALVERA DIGITAL | CHRISTMAS BY CANDLELIGHT
+Windows PC build and preview instructions
+
+1. EXTRACT THE PROJECT
+Right-click the downloaded ZIP, choose Extract All, and open the extracted
+Kalvera-Christmas-Invitation folder. You should see package.json, src and dist.
+Use Node.js 24 for Windows, including npm. Download it from https://nodejs.org/
+if needed. Open a fresh Command Prompt after installation.
+
+2. OPEN THE READY-BUILT INVITATION
+Double-click START-PREVIEW.cmd. Open http://127.0.0.1:4173 in Chrome or Edge.
+Leave the command window open while using the invitation. Press Ctrl+C to stop.
+The preview uses Node alone and serves the prebuilt copy in dist.
+Tap the bow to hear Santa, then the quiet Jingle Bells music after the opening.
+The Music button mutes or resumes the background music.
+
+3. BUILD THE EDITABLE PROJECT
+In File Explorer, open the folder that contains package.json. Click the address
+bar, type cmd and press Enter. Run the following commands one at a time.
+
+    npm ci
+    npm run build
+    node preview.mjs
+
+The first command downloads the exact locked dependencies and requires internet.
+The build writes the JavaScript bundles, component CSS and calendar file into
+dist. If the preview is already running, stop it with Ctrl+C before restarting.
+Open the address printed by the server and refresh the browser after each build.
+If port 4173 is busy, run node preview.mjs 4174 and open the printed address.
+
+4. PERSONALISE THE INVITATION
+Open the extracted folder in VS Code (File > Open Folder).
+  dist/event.js       Party date, local times, venue, address, hosts and programme.
+  src/main.jsx        Invitation sections and display wording. Some phrases such
+                      as Christmas Eve and Colombo are written directly here.
+  src/HeroText.jsx    Opening headline and invitation message.
+  src/Words.jsx       Scripture quotations and the Jesus scene.
+  dist/style.css      Main styling and responsive layout.
+  dist/media/         Portrait and landscape videos, audio, artwork and 3D assets.
+  dist/index.html     Browser title and page description.
+Use YYYY-MM-DD dates and 24-hour HH:MM times in event.js. The date bells,
+countdown and calendar use these details. Set preview to false after replacing
+the sample details. Run npm run build after changes so the calendar matches.
+Keep dist when rebuilding. It also contains hand-edited files and original media.
+The Google Maps embed and directions links require internet.
+
+5. MOVE THE FINISHED SITE
+The contents of dist are the complete static website. Copy the whole folder
+together when moving or hosting it. The local preview is available only on your
+PC. Local edits do not change the published invitation.
+
+Source snapshot: 53915de6ceb09c4388806e730f43ebe8737602b1
