@@ -42,3 +42,21 @@
  .reflectionText{padding:14px}
  .hostPortrait{margin:0 auto}
 }
+.stopContent{position:relative}
+.stopContent:focus-within{opacity:1!important;transform:none!important}
+/* Avoid independent 3D clipping and blend layers while swiping through photos. */
+.reflection[data-flat]{perspective:none!important}
+.reflection[data-flat]>.relative{transform-style:flat}
+.reflection[data-flat]>.absolute,.reflection[data-flat] .tilted-card__face>span,
+.reflection[data-flat] .tilted-card__face[aria-hidden=true]{display:none}
+.reflection[data-flat] .tilted-card__face{
+ transform:none;backface-visibility:visible;-webkit-backface-visibility:visible;
+ isolation:auto;overflow:hidden
+}
+.reflection[data-flat] .tilted-card__front img,
+.reflection[data-flat] .reflectionLabel{transform:none!important}
+.reflection[data-flat] .tilted-card__front img{inset:0!important;width:100%!important;height:100%!important}
+@media(prefers-reduced-motion:no-preference){
+ .reflection[data-flat] .tilted-card__face{animation:turnPhoto .32s ease-out}
+ @keyframes turnPhoto{from{transform:scaleX(.86) rotate(-1deg)}to{transform:none}}
+}

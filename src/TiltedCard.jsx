@@ -144,6 +144,11 @@ const TiltedCard = ({
     const body = bodyRef.current;
     if (!figure || !body) return;
 
+    // Keep the entire photo and its caption on one surface during touch scroll.
+    if (figure.classList.contains('reflection') && window.matchMedia('(pointer: coarse), (max-width: 760px)').matches) {
+      figure.dataset.flat = '';
+      return () => { delete figure.dataset.flat; };
+    }
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const coarse = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
     const state = {

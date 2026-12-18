@@ -2,7 +2,7 @@ import TiltedCard, { TiltedCardLayer } from './TiltedCard';
 import './celebration.css';
 import PaperMotion from './PaperMotion';
 import React,{useState,useEffect,useRef} from 'react';import {createRoot} from 'react-dom/client';import {MotionConfig,motion,useReducedMotion} from 'framer-motion';
-import PixelCard from './PixelCard';import PixelSnow from './PixelSnow';import Flight,{FLIGHT_MS} from './Flight';import Journey from './Journey';
+import PixelCard from './PixelCard';import PixelSnow from './PixelSnow';import Flight,{FLIGHT_MS} from './Flight';import Journey,{JourneyStop} from './Journey';
 import HeroMedia from './HeroMedia';
 import Words from './Words';
 import ScrollReveal from './ScrollReveal';
@@ -53,7 +53,7 @@ return <><audio src={track.greeting} preload="auto" ref={track.audio} onEnded={t
   <p className="agendaDate">26 December 2026</p><p className="agendaVenue">{P.venue}</p>
 </div>
 <Journey>{P.programme.map(([time,label,speaker,end],i)=>
-  <li key={time}>
+  <JourneyStop key={time} index={i}>
     <span className="stop" aria-hidden="true">{i+1}</span>
     <PixelCard {...card} className="eventCard">
       <div className="event">
@@ -62,7 +62,7 @@ return <><audio src={track.greeting} preload="auto" ref={track.audio} onEnded={t
         {speaker && <p>{speaker}</p>}
       </div>
     </PixelCard>
-  </li>)}
+  </JourneyStop>)}
 </Journey></section>
 <section className="story" id="story"><div><ScrollReveal as="b" className="kicker">THE CHRISTMAS STORY</ScrollReveal><ScrollReveal as="h2">A light in <i>Bethlehem.</i></ScrollReveal><ScrollReveal as="p">Journey to Bethlehem with Mary and Joseph, meet baby Jesus, and follow the shepherds beneath the stars.</ScrollReveal></div><RevealPanel className="film"><video ref={film} onPlay={track.duck} onPause={track.unduck} onEnded={track.unduck} playsInline controls preload="metadata" poster="media/nativity-poster.webp" aria-label="A light in Bethlehem, a 28-second illustrated Nativity film" src="media/nativity-story.mp4"/></RevealPanel></section>
 <section className="meaning" id="meaning"><div><ScrollReveal as="b" className="kicker">WHAT IS TRUE CHRISTMAS?</ScrollReveal><ScrollReveal as="h2">It’s in what we <i>share.</i></ScrollReveal><ScrollReveal as="p">Beyond the lights and wrapping paper, Christmas is a chance to notice who needs us, and to give a little of what we have.</ScrollReveal></div><div className="chapters">{[
