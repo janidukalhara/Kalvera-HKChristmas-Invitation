@@ -360,7 +360,57 @@ export default function PixelSnow({
       depth: false,
       stencil: false
     });
-    if (!container || !canvas || !gl) return undefined;
+    if (!container || !canvas) return;
+    if (!gl) {
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      let width, height, flakes, frameId, lastTime = 0;
+      const draw = now => {
+        frameId = 0;
+        const s = settingsRef.current;
+        if (!s.paused) frameId = requestAnimationFrame(draw);
+        if (lastTime && now - lastTime < 32) return;
+        const elapsed = lastTime ? Math.min(.06, (now - lastTime) / 1000) : 0;
+        lastTime = now;
+        ctx.clearRect(0, 0, width, height);
+        ctx.fillStyle = s.color;
+        for (const f of flakes) {
+          const size = f.size;
+          f.y += elapsed * (22 + size * 14) * s.speed;
+          if (f.y > height + 10) f.y = -10;
+          const x = Math.round(f.x + 14 * Math.sin(f.y / 60 + f.x));
+          const y = Math.round(f.y);
+          ctx.globalAlpha = .3 + size * .2;
+          ctx.fillRect(x - size, y - size, size * 2, size * 2);
+          if (size > 1) {
+            for (const [dx, dy] of [[0,2],[0,-2],[2,0],[-2,0],[1,1],[-1,1],[1,-1],[-1,-1]]) {
+              ctx.fillRect(x + dx * size, y + dy * size, size, size);
+            }
+          }
+        }
+      };
+      const wake = () => {
+        cancelAnimationFrame(frameId);
+        lastTime = 0;
+        draw(performance.now());
+      };
+      const resize = () => {
+        width = canvas.width = container.clientWidth;
+        height = canvas.height = container.clientHeight;
+        flakes = Array.from({ length: Math.min(340, Math.ceil(width * height / 4200)) },
+          () => ({ x: Math.random()*width, y: Math.random()*height, size: 1 + Math.floor(3*Math.random()**2) }));
+        wake();
+      };
+      const observer = new ResizeObserver(resize);
+      observer.observe(container);
+      resize();
+      wakeRef.current = wake;
+      return () => {
+        observer.disconnect();
+        cancelAnimationFrame(frameId);
+        wakeRef.current = null;
+      };
+    }
 
     const programs = {
       flake: link(gl, FLAKE_VERTEX, FLAKE_FRAGMENT, ['aCorner', 'aFlake']),
@@ -707,13 +757,13 @@ export default function PixelSnow({
       raf = 0;
       if (!visible || document.hidden) return;
       const s = settingsRef.current;
-      const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
-      last = now;
       const moving = !s.paused && !reduce;
       if (moving && last && now-last < 30) {
         raf = requestAnimationFrame(frame);
         return;
       }
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+      last = now;
       if (!s.intro || reduce) state.intro = 1;
       else if (state.intro < 1) state.intro = Math.min(1, state.intro + dt / INTRO_SECONDS);
       const goal = s.mouseInteraction && pointer.inside && !reduce ? 1 : 0;
