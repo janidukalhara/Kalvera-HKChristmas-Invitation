@@ -8,11 +8,11 @@ export function paperFallback(host, selector) {
   sprite.width = sprite.height = 64;
   const brush = sprite.getContext('2d');
   const pearl = brush.createRadialGradient(23,24,2,32,32,32);
-  pearl.addColorStop(0,'white');
-  pearl.addColorStop(.36,'#ffffffca');
-  pearl.addColorStop(.72,'#ffffff35');
-  pearl.addColorStop(.92,'#ffffffa5');
-  pearl.addColorStop(1,'#ffffff00');
+  pearl.addColorStop(0,'#ffe6e6');
+  pearl.addColorStop(.36,'#ffe6e6ca');
+  pearl.addColorStop(.72,'#ffe6e635');
+  pearl.addColorStop(.92,'#ffe6e6a5');
+  pearl.addColorStop(1,'#ffe6e600');
   brush.fillStyle = pearl;
   brush.fillRect(0,0,64,64);
   let frame, last = 0, hover, pulse;

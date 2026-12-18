@@ -266,7 +266,8 @@ vec4 finish(vec3 light, vec3 paper, float alpha) {
     float cover = 1.0 - min(shade.r, min(shade.g, shade.b));
     return vec4(shade - (1.0 - cover), cover);
   }
-  vec3 glow = light * alpha * uOpacity;
+  // Tint the final highlights after exposure so the 90/10 mix survives tone mapping.
+  vec3 glow = light * vec3(1.0, 0.9, 0.9) * alpha * uOpacity;
   if (uOpaque > 0.5) return vec4(uBase + glow, 1.0);
   return vec4(glow, max(glow.r, max(glow.g, glow.b)));
 }

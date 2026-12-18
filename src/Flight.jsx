@@ -24,6 +24,11 @@ export default function Flight({assetBase='./',className=''}) {
   },'M '+points[0][0]+' '+(points[0][1]+offset));
  }
  return <div className={'kal-flight '+className} role="img" aria-label="Santa flies past on his sleigh, pulled by seven reindeer.">
+  <picture style={{"--city-image":"url("+base+"sky-wide.webp)"}} className="flightCity" aria-hidden="true">
+   <source media="(max-aspect-ratio: 7/10)" srcSet={base+'sky-phone.webp'}/>
+   <source media="(max-aspect-ratio: 5/4)" srcSet={base+'sky-tablet.webp'}/>
+   <img src={base+'sky-wide.webp'} alt="" loading="eager" fetchPriority="high"/>
+  </picture>
   <svg className="kal-flight-team" viewBox="0 0 1220 585" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
    <g className="kal-flight-stars" fill="#ffe2a0">{Array.from({length:23},(_,i)=>{
     const x=4+(i*71)%260,y=478-(i*37)%145,s=i%4===0?5:2;return <path key={i} transform={'translate('+x+' '+y+')'} d={'M0 '+(-s)+' Q0 0 '+s+' 0 Q0 0 0 '+s+' Q0 0 '+(-s)+' 0 Q0 0 0 '+(-s)} style={{animationDelay:-(i%6)*.19+'s'}}/>;

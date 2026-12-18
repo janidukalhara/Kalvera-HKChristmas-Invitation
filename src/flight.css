@@ -1,5 +1,5 @@
-.kal-flight{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;pointer-events:none;isolation:isolate}
-.kal-flight-team{display:block;width:min(97vw,1400px);max-height:83svh;overflow:visible;filter:drop-shadow(0 6px 9px #130a0666);animation:kal-team-cross 5.2s both linear;will-change:transform}
+.kal-flight{position:absolute;inset:0;display:grid;place-items:center;justify-items:center;overflow:hidden;pointer-events:none;isolation:isolate}
+.kal-flight-team{display:block;position:absolute;top:39%;translate:0 -50%;width:min(92vw,131svh,1640px);height:auto;aspect-ratio:1220/585;overflow:visible;filter:drop-shadow(0 6px 9px #130a0666);animation:kal-team-cross 5.2s both linear;will-change:transform}
 .kal-deer-bob{animation:kal-deer-stride 1s infinite ease-in-out}
 .kal-sleigh-bob{animation:kal-sleigh-bob 1.35s ease-in-out infinite}
 .kal-flight-stars path{animation:kal-star 1s ease-in-out infinite alternate}
@@ -8,3 +8,26 @@
 @keyframes kal-sleigh-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes kal-star{from{opacity:.12}to{opacity:.94}}
 @media(prefers-reduced-motion:reduce){.kal-flight-team{animation:none;filter:none}.kal-deer-bob,.kal-sleigh-bob,.kal-flight-stars path{animation:none}}
+.flightCity,.flightCity img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.flightCity{z-index:-1}
+.flightCity img{object-fit:cover;object-position:50% 45%}
+@media(max-aspect-ratio:5/4){
+ .kal-flight-team{top:43%;width:95vw}
+ .flightCity img{object-position:50% 52%}
+}
+@media(max-aspect-ratio:7/10){
+ .kal-flight-team{top:46%;width:98vw}
+ .flightCity img{object-position:50% 52%}
+}
+@media(min-aspect-ratio:23/10){
+ .flightCity:before{content:"";position:absolute;inset:-30px;background:var(--city-image) center/100% 100%;filter:blur(15px)}
+ .flightCity img{width:212svh;max-width:100%;margin:auto;mask-image:linear-gradient(to right,transparent,#000 7%,#000 93%,transparent)}
+}
+.sky+.skip{top:auto;bottom:max(18px,4%,env(safe-area-inset-bottom));right:max(18px,4%,env(safe-area-inset-right));min-height:44px}
+@media(min-aspect-ratio:5/4){
+ .kal-flight-team{top:36%;rotate:8deg}
+}
+@media(min-aspect-ratio:2/1){
+ .flightCity img{object-position:50% 32%}
+ .kal-flight-team{top:35%;width:122svh}
+}
