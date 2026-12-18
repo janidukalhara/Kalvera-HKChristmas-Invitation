@@ -44,19 +44,15 @@
 }
 .stopContent{position:relative}
 .stopContent:focus-within{opacity:1!important;transform:none!important}
-/* Avoid independent 3D clipping and blend layers while swiping through photos. */
-.reflection[data-flat]{perspective:none!important}
-.reflection[data-flat]>.relative{transform-style:flat}
-.reflection[data-flat]>.absolute,.reflection[data-flat] .tilted-card__face>span,
-.reflection[data-flat] .tilted-card__face[aria-hidden=true]{display:none}
-.reflection[data-flat] .tilted-card__face{
+/* Flatten only the contents. The parent keeps its interactive perspective. */
+.reflection[data-single]>.relative{transform-style:flat}
+.reflection[data-single]>.absolute,.reflection[data-single] .tilted-card__face>span,
+.reflection[data-single]:not([data-back]) .tilted-card__back,
+.reflection[data-single][data-back] .tilted-card__front{display:none}
+.reflection[data-single] .tilted-card__face{
  transform:none;backface-visibility:visible;-webkit-backface-visibility:visible;
  isolation:auto;overflow:hidden
 }
-.reflection[data-flat] .tilted-card__front img,
-.reflection[data-flat] .reflectionLabel{transform:none!important}
-.reflection[data-flat] .tilted-card__front img{inset:0!important;width:100%!important;height:100%!important}
-@media(prefers-reduced-motion:no-preference){
- .reflection[data-flat] .tilted-card__face{animation:turnPhoto .32s ease-out}
- @keyframes turnPhoto{from{transform:scaleX(.86) rotate(-1deg)}to{transform:none}}
-}
+.reflection[data-single] .tilted-card__front img,
+.reflection[data-single] .reflectionLabel{transform:none!important}
+.reflection[data-single] .tilted-card__front img{inset:0!important;width:100%!important;height:100%!important}

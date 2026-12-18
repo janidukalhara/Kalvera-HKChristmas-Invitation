@@ -144,11 +144,12 @@ const TiltedCard = ({
     const body = bodyRef.current;
     if (!figure || !body) return;
 
-    // Keep the entire photo and its caption on one surface during touch scroll.
-    if (figure.classList.contains('reflection') && window.matchMedia('(pointer: coarse), (max-width: 760px)').matches) {
-      figure.dataset.flat = '';
-      return () => { delete figure.dataset.flat; };
-    }
+    // On touch screens rotate one painted face, never independent photo and text layers.
+    const single = figure.classList.contains('reflection') &&
+      window.matchMedia('(pointer: coarse), (max-width: 760px)').matches;
+    if (single) figure.dataset.single = '';
+    let scrollTilt = 0;
+    let measure = single;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const coarse = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
     const state = {
@@ -183,7 +184,7 @@ const TiltedCard = ({
     let last = 0;
     let visible = true;
 
-    if (settingsRef.current.intro && !reduced) {
+    if (!single && settingsRef.current.intro && !reduced) {
       entered = false;
       opacity = 0;
       state.rx = 16;
@@ -199,7 +200,12 @@ const TiltedCard = ({
       time += dt;
       let busy = false;
 
-      const amplitude = s.amplitude * (reduced ? 0.3 : 1);
+      if (measure && !reduced) {
+        const rect = figure.getBoundingClientRect();
+        scrollTilt = clamp((rect.top + rect.height / 2 - innerHeight / 2) / (innerHeight / 2), -1, 1);
+        measure = false;
+      }
+      const amplitude = single && reduced ? 0 : s.amplitude * (reduced ? 0.3 : 1);
       const hovering = pointer.inside && pointer.mouse;
       const touching = press.active && !pointer.mouse;
       const following = hovering || touching || (s.trackWindow && pointer.seen && !coarse);
@@ -219,11 +225,15 @@ const TiltedCard = ({
         inputY = 0.26 * Math.sin(time * 0.83 + 1.9) + 0.1 * Math.sin(time * 1.57);
         busy = true;
       }
+      if (single && !following && !reduced) {
+        inputY = clamp(inputY + scrollTilt * .72, -1, 1);
+        inputX = clamp(inputX + scrollTilt * .36, -1, 1);
+      }
       if (s.axis === 'horizontal') inputY = 0;
       if (s.axis === 'vertical') inputX = 0;
       const sign = s.reverse ? -1 : 1;
 
-      const omega = 20 * Math.pow(0.2, s.smoothness);
+      const omega = single ? 16 : 20 * Math.pow(0.2, s.smoothness);
       const zeta = 1 - 0.3 * s.smoothness;
       const lifted = hovering || touching || focused ? 1 : 0;
 
@@ -255,7 +265,11 @@ const TiltedCard = ({
       const ry = state.ry;
       const radiansX = (rx * Math.PI) / 180;
       const radiansY = (ry * Math.PI) / 180;
-      body.style.transform = `translate3d(0, ${state.ty.toFixed(2)}px, 0) rotateX(${rx.toFixed(3)}deg) rotateY(${(ry + state.flip).toFixed(3)}deg) scale(${scale.toFixed(4)})`;
+      // Swap the painted side edge-on to keep the reverse text readable.
+      const back = single && state.flip >= 90;
+      if (single && back !== figure.hasAttribute('data-back')) figure.toggleAttribute('data-back', back);
+      const turnAngle = state.flip - (back ? 180 : 0);
+      body.style.transform = `translate3d(0, ${state.ty.toFixed(2)}px, 0) rotateX(${rx.toFixed(3)}deg) rotateY(${(ry + turnAngle).toFixed(3)}deg) scale(${scale.toFixed(4)})`;
       body.style.opacity = opacity < 1 ? smoother(opacity).toFixed(3) : '';
       body.style.setProperty('--tc-px', (Math.sin(radiansY) * s.parallax).toFixed(4));
       body.style.setProperty('--tc-py', (-Math.sin(radiansX) * s.parallax).toFixed(4));
@@ -448,7 +462,17 @@ const TiltedCard = ({
     document.documentElement.addEventListener('pointerleave', onWindowLeave);
     window.addEventListener('deviceorientation', onOrientation);
 
+    const onScroll = () => {
+      if (!visible) return;
+      measure = true;
+      wake();
+    };
+    if (single && !reduced) {
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+    }
     const observer = new IntersectionObserver(entries => {
+      measure = single;
       visible = entries.some(entry => entry.isIntersecting);
       if (visible && !entered && introAt < 0) introAt = performance.now() + settingsRef.current.introDelay;
       wake();
@@ -462,6 +486,10 @@ const TiltedCard = ({
       wakeRef.current = null;
       flipRef.current = null;
       observer.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      delete figure.dataset.single;
+      delete figure.dataset.back;
       figure.removeEventListener('pointerenter', onEnter);
       figure.removeEventListener('pointermove', onMove);
       figure.removeEventListener('pointerleave', onLeave);
