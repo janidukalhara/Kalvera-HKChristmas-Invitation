@@ -4,9 +4,9 @@ html.lenis{scroll-behavior:auto}
 .letter{background:#faeed6}
 .letter>footer{position:relative;isolation:isolate;z-index:1;background:#0c2a0b}
 .letter main>:is(.home,.party,.hosts){position:relative;isolation:isolate}
-.paperMotion{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:-1;
+.paperMotion{opacity:.8;position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:-1;
  mask-image:linear-gradient(to right,#000 0%,#000b 22%,#0006 50%,#000b 78%,#000 100%)}
-.paperMotion[hidden]{display:none}
+.paperMotion[data-paused]{visibility:hidden}
 .paperMotion canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
 main>.welcome,main>.story,main>.words{background:#fff9ed36}
 main>.date,main>.meaning{background:linear-gradient(110deg,#fff2d626,#edcc8d45)}

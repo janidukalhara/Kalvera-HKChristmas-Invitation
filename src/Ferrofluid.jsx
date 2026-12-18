@@ -629,7 +629,8 @@ const Ferrofluid = ({
       const s = settingsRef.current;
       const width = Math.max(1, container.clientWidth);
       const height = Math.max(1, container.clientHeight);
-      const ratio = Math.min(s.dpr || window.devicePixelRatio || 1, 1.25, Math.sqrt(850000 / (width * height)));
+      const budget = width < 760 || matchMedia('(pointer: coarse)').matches ? 220000 : 450000;
+      const ratio = Math.min(s.dpr || 1, 1, Math.sqrt(budget / (width * height)));
       canvas.width = Math.max(1, Math.round(width * ratio));
       canvas.height = Math.max(1, Math.round(height * ratio));
       view.width = canvas.width;
@@ -672,8 +673,7 @@ const Ferrofluid = ({
       settle = true;
     };
 
-    const toWorld = (clientX, clientY) => {
-      const rect = container.getBoundingClientRect();
+    const toWorld = (clientX, clientY, rect) => {
       const x = ((clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
       const y = 1 - ((clientY - rect.top) / Math.max(1, rect.height)) * 2;
       return groundAt(x, y);
@@ -802,11 +802,17 @@ const Ferrofluid = ({
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
 
+    let scrollingUntil = 0;
+    const onScroll = () => {
+      scrollingUntil = performance.now() + 130;
+      pointer.inside = false;
+    };
+    window.addEventListener('scroll', onScroll, {passive: true});
     const frame = now => {
       raf = 0;
       if (!visible || document.hidden || settingsRef.current.paused) { last = 0; return; }
-      if (last && now - last < 30) { raf = requestAnimationFrame(frame); return; }
-      const dt = last ? clamp((now - last) / 1000, 0.0005, 0.05) : 1 / 60;
+      if (last && now - last < (now < scrollingUntil ? 60 : 31)) { raf = requestAnimationFrame(frame); return; }
+      const dt = last ? clamp((now - last) / 1000, 0.0005, 0.064) : 1 / 60;
       last = now;
       step(dt);
       draw(dt);
@@ -817,7 +823,13 @@ const Ferrofluid = ({
       if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame);
     };
 
+    let prevWidth, prevHeight, prevDpr;
     const resize = () => {
+      const w = container.clientWidth, h = container.clientHeight;
+      if (!w || !h || (prevWidth === w && prevHeight === h && prevDpr === settingsRef.current.dpr)) return;
+      prevWidth = w;
+      prevHeight = h;
+      prevDpr = settingsRef.current.dpr;
       layout();
       draw(0);
       wake();
@@ -828,7 +840,7 @@ const Ferrofluid = ({
       const x = event.clientX - rect.left;
       const y = event.clientY - rect.top;
       pointer.inside = x >= 0 && y >= 0 && x <= rect.width && y <= rect.height;
-      [pointer.x, pointer.y] = toWorld(event.clientX, event.clientY);
+      [pointer.x, pointer.y] = toWorld(event.clientX, event.clientY, rect);
     };
 
     const onPointerMove = event => {
@@ -866,7 +878,12 @@ const Ferrofluid = ({
       wake();
     };
 
-    const resizeObserver = new ResizeObserver(resize);
+    // Mobile browser chrome can change the viewport on every scroll frame.
+    let resizeTimer;
+    const resizeObserver = new ResizeObserver(() => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(resize, 140);
+    });
     resizeObserver.observe(container);
     const intersection = new IntersectionObserver(entries => {
       visible = entries.some(entry => entry.isIntersecting);
@@ -899,6 +916,8 @@ const Ferrofluid = ({
     return () => {
       cancelAnimationFrame(raf);
       wakeRef.current = null;
+      clearTimeout(resizeTimer);
+      window.removeEventListener('scroll', onScroll);
       resizeObserver.disconnect();
       intersection.disconnect();
       window.removeEventListener('pointermove', onPointerMove);

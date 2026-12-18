@@ -710,6 +710,10 @@ export default function PixelSnow({
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
       last = now;
       const moving = !s.paused && !reduce;
+      if (moving && last && now-last < 30) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
       if (!s.intro || reduce) state.intro = 1;
       else if (state.intro < 1) state.intro = Math.min(1, state.intro + dt / INTRO_SECONDS);
       const goal = s.mouseInteraction && pointer.inside && !reduce ? 1 : 0;
@@ -735,7 +739,7 @@ export default function PixelSnow({
       const s = settingsRef.current;
       const width = Math.max(1, container.clientWidth);
       const height = Math.max(1, container.clientHeight);
-      const ratio = Math.min(s.dpr || window.devicePixelRatio || 1, 2);
+      const ratio = Math.min(s.dpr || window.devicePixelRatio || 1, 1.25, Math.sqrt(1500000 / (width * height)));
       view.width = width;
       view.height = height;
       view.ratio = ratio;
