@@ -266,10 +266,15 @@ vec4 finish(vec3 light, vec3 paper, float alpha) {
     float cover = 1.0 - min(shade.r, min(shade.g, shade.b));
     return vec4(shade - (1.0 - cover), cover);
   }
-  // Tint the final highlights after exposure so the 90/10 mix survives tone mapping.
-  vec3 glow = light * vec3(1.0, 0.9, 0.9) * alpha * uOpacity;
-  if (uOpaque > 0.5) return vec4(uBase + glow, 1.0);
-  return vec4(glow, max(glow.r, max(glow.g, glow.b)));
+  // Keep the curved faces coloured and reserve white for the reflections.
+  float blend = smoothstep(-0.5, 0.5, sin(gl_FragCoord.x / uResolution.x * 5.6
+                  + 1.25 * sin(gl_FragCoord.y / uResolution.y * 5.0 + uTime * .42)));
+  vec3 pigment = mix(uKey, uStrip, blend);
+  float reflection = max(light.r, max(light.g, light.b));
+  float coverage = alpha * uOpacity;
+  vec3 colour = mix(pigment, uFill, smoothstep(.12, .82, reflection));
+  if (uOpaque > 0.5) return vec4(mix(uBase, colour, coverage), 1.0);
+  return vec4(colour * coverage, coverage);
 }
 
 void main() {
@@ -396,7 +401,10 @@ void main() {
   }
 
   vec3 shine = 1.0 - exp(-(studio(r, rd, soft) * fresnel + uFill * rim * 0.35) * uExposure);
-  outColor = finish(shine, vec3(1.0), distance);
+  float relief = smoothstep(.004, .7, 1.0 - n.z);
+  float glint = max(shine.r, max(shine.g, shine.b));
+  float coverage = .36 * relief + .34 * glint;
+  outColor = finish(shine, vec3(1.0), distance * coverage);
 }`;
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));

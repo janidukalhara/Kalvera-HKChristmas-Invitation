@@ -4,17 +4,27 @@ export function paperFallback(host, selector) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   host.appendChild(canvas);
-  const sprite = document.createElement('canvas');
-  sprite.width = sprite.height = 64;
-  const brush = sprite.getContext('2d');
-  const pearl = brush.createRadialGradient(23,24,2,32,32,32);
-  pearl.addColorStop(0,'#ffe6e6');
-  pearl.addColorStop(.36,'#ffe6e6ca');
-  pearl.addColorStop(.72,'#ffe6e635');
-  pearl.addColorStop(.92,'#ffe6e6a5');
-  pearl.addColorStop(1,'#ffe6e600');
-  brush.fillStyle = pearl;
-  brush.fillRect(0,0,64,64);
+  // Prepaint the red and evergreen faces with a white specular highlight.
+  const sprites = ['#b3141f','#175436'].map(ink => {
+    const tile = document.createElement('canvas');
+    tile.width = tile.height = 80;
+    const brush = tile.getContext('2d');
+    const shine = brush.createRadialGradient(28,22,1,40,40,39);
+    shine.addColorStop(0,'#ffffff');
+    shine.addColorStop(.22,'#fffffff0');
+    shine.addColorStop(.48,ink+'50');
+    shine.addColorStop(.72,ink+'cc');
+    shine.addColorStop(.83,'#ffffffd0');
+    shine.addColorStop(1,ink+'00');
+    brush.fillStyle = shine;
+    brush.beginPath();
+    brush.moveTo(40,1);
+    brush.bezierCurveTo(49,1,53,22,72,49);
+    brush.bezierCurveTo(104,90,-24,90,8,49);
+    brush.bezierCurveTo(27,22,31,1,40,1);
+    brush.fill();
+    return tile;
+  });
   let frame, last = 0, hover, pulse;
   const start = performance.now();
   const visible = new Set();
@@ -41,9 +51,11 @@ export function paperFallback(host, selector) {
           if (age>3) pulse=null;
         }
         if (height<.04) continue;
-        const k=Math.min(1,height), size=unit*(.6+k*.8);
-        ctx.globalAlpha=k*.85*Math.min(1,t);
-        ctx.drawImage(sprite,x-size*.5,y-size*(.35+k*.45),size,size*(.65+k*.5));
+        const k=Math.min(1,height), size=unit*(.78+k*.74);
+        const tint = Math.sin(x/w*5.6+1.25*Math.sin(y/h*5+t*.84));
+        const sprite = sprites[tint>0 ? 1 : 0];
+        ctx.globalAlpha=Math.sqrt(k)*.59;
+        ctx.drawImage(sprite,x-size*.5,y-size*(.35+k*.45),size,size*(.58+k*.54));
       }
     }
   }

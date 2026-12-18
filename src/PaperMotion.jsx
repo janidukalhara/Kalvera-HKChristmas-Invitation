@@ -31,10 +31,10 @@ export default function PaperMotion() {
     return () => { observer.disconnect(); smooth.destroy(); };
   }, [reduced]);
   if (reduced || !started) return null;
-  return <Ferrofluid className="paperMotion" aria-hidden="true" surfaceSelector={paper}
-    colors={['#ffffff','#ffffff','#ffffff']} spikeHeight={1} sharpness={2.5}
+  return <Ferrofluid className="paperMotion" hidden={!active} aria-hidden="true" surfaceSelector={paper}
+    colors={['#b3141f','#175436','#ffffff']} spikeHeight={1} sharpness={2.5}
     tilt={48} magnets={2} mouseInteraction clickPulse brightness={1} scale={1.6}
-    turbulence={1} fluidity={.5} speed={.5} magnetism={1} variation={0}
-    flowDirection="down" mouseStrength={1} mouseRadius={.22} intro
+    turbulence={1} fluidity={.5} speed={.5} magnetism={1.22} variation={0}
+    flowDirection="down" mouseStrength={1} mouseRadius={.22} intro={false}
     lightMode={false} paused={!active}/>;
 }

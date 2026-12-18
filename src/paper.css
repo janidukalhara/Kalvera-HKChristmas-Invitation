@@ -1,11 +1,16 @@
 html.lenis{scroll-behavior:auto}
-.letter main{isolation:isolate;background:#f3e3c4}
-.paperMotion{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:-1}
-.paperMotion canvas{position:absolute;inset:0;display:block;width:100%;height:100%;filter:drop-shadow(0 2px 2px #88603336)}
-/* The opaque hero, programme, and hosts cover the shared layer entirely. */
-main>.welcome,main>.story,main>.words{background:rgba(255,249,237,.52)}
-main>.date,main>.meaning{background:linear-gradient(110deg,#fff2d654,#edcc8d59)}
-main>.venue{background:#fff0cd40}
+/* Keep the fixed canvas in the same stacking context as the footer.
+   Every opaque section paints above it even when scrolling between sections. */
+.letter{background:#faeed6}
+.letter>footer{position:relative;isolation:isolate;z-index:1;background:#0c2a0b}
+.letter main>:is(.home,.party,.hosts){position:relative;isolation:isolate}
+.paperMotion{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:-1;
+ mask-image:linear-gradient(to right,#000 0%,#000b 22%,#0006 50%,#000b 78%,#000 100%)}
+.paperMotion[hidden]{display:none}
+.paperMotion canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+main>.welcome,main>.story,main>.words{background:#fff9ed36}
+main>.date,main>.meaning{background:linear-gradient(110deg,#fff2d626,#edcc8d45)}
+main>.venue{background:#fff0cd29}
 main>.split{grid-template-columns:repeat(2,minmax(0,1fr))}
 .split>*,.verseFrame>*,.journey li,.chapters>*{min-width:0}
 main h2, main h3, .dateVenue,footer{overflow-wrap:anywhere}
