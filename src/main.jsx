@@ -1,3 +1,5 @@
+import TiltedCard, { TiltedCardLayer } from './TiltedCard';
+import './celebration.css';
 import React,{useState,useEffect,useRef} from 'react';import {createRoot} from 'react-dom/client';import {MotionConfig,motion,useReducedMotion} from 'framer-motion';
 import PixelCard from './PixelCard';import PixelSnow from './PixelSnow';import Flight,{FLIGHT_MS} from './Flight';import Journey from './Journey';
 import HeroMedia from './HeroMedia';
@@ -43,17 +45,50 @@ return <><audio src={track.greeting} preload="auto" ref={track.audio} onEnded={t
     aria-label={track.blocked ? 'Play background music' : track.sound ? 'Mute background music' : 'Unmute background music'}
     aria-pressed={track.sound && !track.blocked}><span aria-hidden="true">♫</span> {track.blocked ? 'Play music' : track.sound ? 'Music on' : 'Music off'}</button>}<main>
 <section id="home" className="home" ref={home} tabIndex="-1"><HeroMedia active={stage==='open'} reduced={reduced}/><div className="heroShade"/><div className="homeBorder"/>{stage==='open'&&<HeroText/>}</section>
-<section id="welcome" className="welcome"><div><ScrollReveal as="b" className="kicker">TO OUR DEAR FRIENDS</ScrollReveal><ScrollReveal as="h2">Come celebrate <i>with us.</i></ScrollReveal><ScrollReveal as="p">Christmas feels right when the house is full. We would love to have you with us on the 26th for cake, carols, a visit from Santa and dinner together.</ScrollReveal><ScrollReveal as="i" className="signature">With love, Dr. Anusha and family</ScrollReveal></div></section>
+<section id="welcome" className="welcome"><div><ScrollReveal as="b" className="kicker">TO OUR DEAR FRIENDS</ScrollReveal><ScrollReveal as="h2">Come celebrate <i>with us.</i></ScrollReveal><ScrollReveal as="p">Please join us on the morning of 26 December at HK Homoeopathy. We’ll cut the Christmas cake, share a Christmas message and celebrate our prize winners together.</ScrollReveal><ScrollReveal as="i" className="signature">With love, Dr. Anusha and Mr. Sujeewa</ScrollReveal></div></section>
 <section className="split date" id="date"><div><ScrollReveal as="b" className="kicker">SAVE THE DATE</ScrollReveal><ScrollReveal as="h2">Ring in the <i>date.</i></ScrollReveal><ScrollReveal as="p">Tap the three bells, left to right, to find out when we’re meeting.</ScrollReveal></div><RevealPanel><DateTicket/></RevealPanel></section>
-<section className="party" id="party"><div><ScrollReveal as="b" className="kicker">THE PARTY PROGRAMME</ScrollReveal><ScrollReveal as="h2">Our evening, <i>step by step.</i></ScrollReveal><ScrollReveal as="p">Follow the path from the first slice of cake to dinner.</ScrollReveal></div><Journey>{P.programme.map(([time,label,desc],i)=><li key={time}><span className="stop" aria-hidden="true">{['❦','♫','☆','✧'][i]}</span><PixelCard {...card} className="eventCard"><div className="event"><div className="eventTop"><span>{i+1}</span><time dateTime={time}>{clock(time)}</time></div><ScrollReveal as="h3">{label}</ScrollReveal><ScrollReveal as="p">{desc}</ScrollReveal></div></PixelCard></li>)}</Journey></section>
+<section className="party" id="party"><div><ScrollReveal as="b" className="kicker">CHRISTMAS CELEBRATION 2026</ScrollReveal>
+  <ScrollReveal as="h2">Official programme</ScrollReveal>
+  <p className="agendaDate">26 December 2026</p><p className="agendaVenue">{P.venue}</p>
+</div>
+<Journey>{P.programme.map(([time,label,speaker,end],i)=>
+  <li key={time}>
+    <span className="stop" aria-hidden="true">{i+1}</span>
+    <PixelCard {...card} className="eventCard">
+      <div className="event">
+        <div className="eventTop"><time dateTime={time}>{clock(time)}{end && ' – '+clock(end)}</time></div>
+        <h3>{label}</h3>
+        {speaker && <p>{speaker}</p>}
+      </div>
+    </PixelCard>
+  </li>)}
+</Journey></section>
 <section className="story" id="story"><div><ScrollReveal as="b" className="kicker">THE CHRISTMAS STORY</ScrollReveal><ScrollReveal as="h2">A light in <i>Bethlehem.</i></ScrollReveal><ScrollReveal as="p">Journey to Bethlehem with Mary and Joseph, meet baby Jesus, and follow the shepherds beneath the stars.</ScrollReveal></div><RevealPanel className="film"><video ref={film} onPlay={track.duck} onPause={track.unduck} onEnded={track.unduck} playsInline controls preload="metadata" poster="media/nativity-poster.webp" aria-label="A light in Bethlehem, a 28-second illustrated Nativity film" src="media/nativity-story.mp4"/></RevealPanel></section>
 <section className="meaning" id="meaning"><div><ScrollReveal as="b" className="kicker">WHAT IS TRUE CHRISTMAS?</ScrollReveal><ScrollReveal as="h2">It’s in what we <i>share.</i></ScrollReveal><ScrollReveal as="p">Beyond the lights and wrapping paper, Christmas is a chance to notice who needs us, and to give a little of what we have.</ScrollReveal></div><div className="chapters">{[
-['Give with the heart','A gift need not be costly. What matters is that someone knows you thought of them.','❦'],
-['Share a meal','A warm plate and a place to sit can turn an ordinary evening into Christmas.','✧'],
-['Care for those in need','Food, clothes or school books can lift a real weight from a struggling family.','☆'],
-['Make time for people','Visit an elder, call an old friend, listen a little longer.','♫']
-].map(([title,text,icon],i)=><RevealPanel className="chapter" key={title}><figure><div className="shot"><span aria-hidden="true">{icon}</span><img src={'media/care-'+(i+1)+'.jpg'} alt={title} loading="lazy" onError={e=>{e.currentTarget.style.display='none'}}/></div><figcaption><ScrollReveal as="h3">{title}</ScrollReveal><ScrollReveal as="p">{text}</ScrollReveal></figcaption></figure></RevealPanel>)}</div></section>
+  ['Give with the heart','A gift need not be costly. What matters is that someone knows you thought of them.'],
+  ['Share a meal','A warm plate and a place to sit can turn an ordinary evening into Christmas.'],
+  ['Care for those in need','Food, clothes or school books can lift a real weight from a struggling family.'],
+  ['Make time for people','Visit an elder, call an old friend, listen a little longer.']
+].map(([title,text],i)=>
+  <TiltedCard key={title} imageSrc={'media/care-'+(i+1)+'.jpg'} altText={title}
+    containerHeight="clamp(275px, 30vw, 340px)" imageWidth="100%" imageHeight="100%"
+    rotateAmplitude={12} scaleOnHover={1.05} glare={0.5} shadow={0.5} radius={20}
+    showTooltip={false} className="reflection"
+    backContent={<div className="reflectionText"><h3>{title}</h3><p>{text}</p><span>Back to photo</span></div>}>
+    <TiltedCardLayer depth={30} className="reflectionLabel">
+      <h3>{title}</h3><span>Tap to read</span>
+    </TiltedCardLayer>
+  </TiltedCard>)}</div></section>
 <Words/>
 <section className="split venue" id="venue" tabIndex={-1}><div><ScrollReveal as="b" className="kicker">FIND THE CELEBRATION</ScrollReveal><ScrollReveal as="h2">Meet us in <i>Moratuwa.</i></ScrollReveal><ScrollReveal as="h3">{P.venue}</ScrollReveal><ScrollReveal as="p">{P.address}</ScrollReveal><a className="pill" href={'https://www.google.com/maps/dir/?api=1&destination='+q} target="_blank" rel="noreferrer">Get directions</a></div><RevealPanel className="map"><iframe title={'Map of '+P.venue} loading="lazy" src={'https://maps.google.com/maps?q='+q+'&z=15&output=embed'}/><a className="under" href={'https://www.google.com/maps/search/?api=1&query='+q} target="_blank" rel="noreferrer">Open in Google Maps</a></RevealPanel></section>
-<section className="split hosts" id="hosts"><RevealPanel className="family"><img src="media/family.webp" alt="Dr. Anusha Hemakumara and family beside golden wreaths" loading="lazy"/></RevealPanel><div><ScrollReveal as="b" className="kicker">ORGANISED WITH LOVE BY</ScrollReveal><ScrollReveal as="h2">Dr. Anusha Hemakumara <i>and family</i></ScrollReveal><ScrollReveal as="p">Dr. Anusha is a senior homoeopathic practitioner and director of HK Homoeopathy Health Care Centre. This Christmas, she and her family look forward to welcoming you.</ScrollReveal><ScrollReveal as="p">Your company is what we are looking forward to most.</ScrollReveal><a className="pill visit" href="https://www.hkhomeopathy.lk/" target="_blank" rel="noopener">Visit us</a><br/><button className="under" onClick={replay}>Wrap the gift again</button></div></section></main><footer><span>Christmas with Dr. Anusha &amp; family</span><i>Created by <a href="https://kalvera-digital.vercel.app/" target="_blank" rel="noopener">Kalvera Digital</a></i><a className="backTop" href="#home" aria-label="Back to top" title="Back to top">↑</a></footer></div>}</>}
+<section className="split hosts" id="hosts"><TiltedCard className="hostPortrait" imageSrc="media/family.webp"
+  altText="Dr. Anusha and Mr. Sujeewa with their family" containerHeight="auto"
+  imageHeight="100%" imageWidth="100%" radius="48% 48% 3% 3%"
+  rotateAmplitude={12} scaleOnHover={1.05} glare={0.5} shadow={0.5} showTooltip={false}>
+  <TiltedCardLayer depth={8} className="portraitTrim"/>
+</TiltedCard>
+<div><ScrollReveal as="b" className="kicker">ORGANISED WITH LOVE BY</ScrollReveal>
+<ScrollReveal as="h2">Dr. Anusha Hemakumara &amp; Mr. Sujeewa Hemakumara</ScrollReveal>
+<ScrollReveal as="p">Dr. Anusha is a senior homoeopathic practitioner and director of HK Homoeopathy Health Care Centre. She and Mr. Sujeewa look forward to welcoming you and your family this Christmas.</ScrollReveal>
+<a className="pill visit" href="https://www.hkhomeopathy.lk/" target="_blank" rel="noopener">Visit us</a><br/><button className="under" onClick={replay}>Wrap the gift again</button></div></section></main><footer><span>Christmas with Dr. Anusha &amp; Mr. Sujeewa</span><i>Created by <a href="https://kalvera-digital.vercel.app/" target="_blank" rel="noopener">Kalvera Digital</a></i><a className="backTop" href="#home" aria-label="Back to top" title="Back to top">↑</a></footer></div>}</>}
 createRoot(document.getElementById('root')).render(<MotionConfig reducedMotion="user"><App/></MotionConfig>);

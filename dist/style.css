@@ -73,7 +73,7 @@
 .afterDate .dateVenue{font:italic 400 clamp(18px,2.2vw,26px)/1.55 Georgia,serif;color:#533e30}
 .dateVenue a{color:#773f3c;text-decoration-thickness:1px;text-underline-offset:4px}.dateVenue time{white-space:nowrap;font-size:.85em}
 footer{gap:14px}footer>i{margin-left:auto}.backTop{width:44px;height:44px;display:grid;place-items:center;border:1px solid #cdaf73a8;border-radius:50%;text-decoration:none;font:24px Georgia,serif;transition:background .2s,color .2s}.backTop:hover{background:#ead5aa;color:#2b3f32}
-.statueStage{background:#656344 url(media/olive-grove.webp) center/cover no-repeat}.statuePoster{filter:drop-shadow(2px 3px 4px #3b342852)}
+.statueStage{background:#656344 url(media/church.webp) center/cover no-repeat}.statuePoster{filter:drop-shadow(2px 3px 4px #3b342852)}
 .verseControls{flex-wrap:wrap}.verseControls .quotePlay{border:0}.quotePlay .pauseGlyph,.quotePlay .playGlyph{scale:.74}
 @media(max-width:699px){.verseControls{column-gap:2px}.verseControls button{width:37px}.verseControls span{padding-inline:3px}.bellRow{padding:11px 7px}.afterDate .dateVenue{max-width:340px;margin:auto}footer{gap:9px;font-size:14px}}
 

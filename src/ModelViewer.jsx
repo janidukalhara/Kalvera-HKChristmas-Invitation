@@ -7,7 +7,7 @@ import { ContactShadows, Environment, Lightformer, useFBX, useGLTF } from '@reac
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
 import * as THREE from 'three';
 import { boundYaw, yawPhase, orbitYaw } from './figureOrbit';
-import { OliveTerrace } from './OliveTerrace';
+import { refineStatue, Nimbus } from './SacredHeart';
 
 const FOV = 30;
 const INTRO_SECONDS = 1.3;
@@ -32,7 +32,7 @@ const measure = object => {
 
 const GltfModel = ({ url, children }) => {
   const { scene } = useGLTF(url, true, true);
-  const object = useMemo(() => scene.clone(true), [scene]);
+  const object = useMemo(() => refineStatue(scene), [scene]);
   return children(object);
 };
 
@@ -77,7 +77,7 @@ const Refresh = () => {
 const Lighting = ({ environment, intensity }) => {
   if (environment === 'none') return <ambientLight intensity={0.8} />;
   return <>
-    <hemisphereLight args={['#fff3df', '#9e7a68', 1.35 * intensity]} />
+    <hemisphereLight args={['#fff3df', '#9e7a68', 1.05 * intensity]} />
     <Environment resolution={64} frames={1} environmentIntensity={intensity}>
       <Lightformer intensity={2.1} position={[-3, 4, 3]} rotation={[0, 0.55, 0]} scale={[4, 5, 1]} />
       <Lightformer intensity={1.4} color="#ffdec0" position={[3, 1, -2]} rotation={[0, -1, 0]} scale={[3, 4, 1]} />
@@ -344,11 +344,11 @@ const Stage = ({ object, settingsRef, visibleRef, onReady }) => {
               ]}
             >
               <primitive object={object} />
+              <Nimbus />
             </group>
           </group>
         </group>
       </group>
-      <OliveTerrace groundY={-bounds.floor} radius={bounds.horizontalRadius * 1.7} contactShadow={false}/>
       {settingsRef.current.shadow && (
         <ContactShadows
           position={[0, -bounds.floor - 0.005, 0]}
@@ -476,7 +476,8 @@ const ModelViewer = ({
         }}
       >
         <Exposure value={exposure} />
-        <directionalLight position={[-3, 5, 4]} intensity={1.05} />
+        <directionalLight position={[-3, 5, 4]} intensity={1.12} color="#fff2de" />
+        <directionalLight position={[2, 3, -3]} intensity={1.65} color="#ffcc85" />
         <Lighting environment={environment} intensity={environmentIntensity} />
         <Suspense fallback={null}>
           {url && (
