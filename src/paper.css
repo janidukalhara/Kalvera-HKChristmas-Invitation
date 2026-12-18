@@ -1,0 +1,43 @@
+html.lenis{scroll-behavior:auto}
+.letter main{isolation:isolate;background:#f3e3c4}
+.paperMotion{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:-1}
+.paperMotion canvas{position:absolute;inset:0;display:block;width:100%;height:100%;filter:drop-shadow(0 2px 2px #88603336)}
+/* The opaque hero, programme, and hosts cover the shared layer entirely. */
+main>.welcome,main>.story,main>.words{background:rgba(255,249,237,.52)}
+main>.date,main>.meaning{background:linear-gradient(110deg,#fff2d654,#edcc8d59)}
+main>.venue{background:#fff0cd40}
+main>.split{grid-template-columns:repeat(2,minmax(0,1fr))}
+.split>*,.verseFrame>*,.journey li,.chapters>*{min-width:0}
+main h2, main h3, .dateVenue,footer{overflow-wrap:anywhere}
+main h2{text-wrap:balance}
+@media(max-width:920px){
+ main>.split{grid-template-columns:minmax(0,1fr);gap:2rem}
+ .split .map{width:100%}
+ .split .hostPortrait{width:min(100%,500px)}
+ .journey li{min-width:0}
+ .eventCard{width:100%}
+ .heroText{max-width:100%}
+}
+@media(max-width:600px){
+ .home h1{font-size:clamp(38px,12vw,68px)}
+ .home .kicker{font-size:.75rem;letter-spacing:.12em}
+ .heroText{padding-inline:clamp(21px,6vw,32px)}
+ main h2{font-size:clamp(30px,9vw,48px)}
+ .bellStage strong{font-size:clamp(14px,4.1vw,22px);letter-spacing:-.04em}
+ .bellRow{padding-inline:5px;gap:2px}
+ .afterDate .count{gap:clamp(6px,2vw,12px);justify-content:space-between}
+ .count strong{font-size:clamp(26px,7.6vw,40px)}
+ .count small{font-size:.75rem;letter-spacing:0}
+ footer{height:auto;gap:1rem;justify-content:center;text-align:center}
+ footer>i{margin-left:0}
+ .verseControls button{min-height:42px}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto!important}
+ .paperMotion{display:none}
+}
+@media(max-width:600px){
+ .letter .musicControl{right:max(6px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));width:44px;height:44px;border-radius:50%;padding:0;justify-content:center;gap:0;font-size:0}
+ .musicControl>span{font-size:1.25rem;line-height:1;position:relative}
+ .musicControl[aria-pressed="false"]>span:after{content:'';position:absolute;top:50%;left:-15%;width:135%;height:2px;background:currentColor;transform:rotate(-45deg);box-shadow:0 1px 1px #29221c}
+}
